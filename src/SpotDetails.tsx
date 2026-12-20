@@ -15,214 +15,6 @@ import {
   Play,
   AlertTriangle,
   LocateFixed,
-  CheckCircle,
-  ShieldCheck,
-} from 'lucide-react';
-
-import type {
-  Coordinate,
-  SunSpot,
-} from './sunlightFinder';
-
-import {
-  navigationDistance,
-  walkingTime,
-  estimatedArrivalTime,
-  formatDistance,
-} from './navigationEngine';
-
-import type {
-  NavigationMode,
-} from './navigationEngine';
-
-interface Props {
-  spot: SunSpot;
-  onClose: () => void;
-  userPosition?: Coordinate;
-  mode?: NavigationMode;
-  gpsAccuracy?: number;
-
-  onStartNavigation?: (
-    spot: SunSpot,
-    mode: NavigationMode
-  ) => void;
-}
-
-export default function SpotDetails({
-  spot,
-  onClose,
-  userPosition,
-  mode = 'demo',
-  gpsAccuracy = Infinity,
-  onStartNavigation,
-}: Props) {
-  const [saved, setSaved] = useState(false);
-
-  const [message, setMessage] = useState('');
-
-  const percentage = spot.percentage ?? 0;
-
-  const latitude = spot.coordinates[1];
-
-  const longitude = spot.coordinates[0];
-
-  const live = mode === 'gps';
-
-  const isWalkingPoint =
-    spot.name.startsWith('Sunny Path');
-
-  const favoriteKey =
-    latitude.toFixed(6) + ',' + longitude.toFixed(6);
-
-  const hasFix =
-    Boolean(userPosition) &&
-    Number.isFinite(gpsAccuracy) &&
-    gpsAccuracy >= 0;
-
-  const accurateGPS =
-    hasFix && gpsAccuracy <= 25;
-
-  const distance = userPosition
-    ? navigationDistance(
-        userPosition,
-        spot.coordinates
-      )
-    : spot.distance;
-
-  const walkingMinutes = walkingTime(distance);
-
-  const arrivalTime =
-    estimatedArrivalTime(walkingMinutes);
-
-  const sunlightAfterArrival =
-    spot.remainingMinutes === null
-      ? null
-      : Math.max(
-          0,
-          spot.remainingMinutes - walkingMinutes
-        );
-
-  // Navigation requirements
-
-  const reasons: string[] = [];
-
-  if (!onStartNavigation) {
-    reasons.push('Navigation is unavailable.');
-  }
-
-  if (live) {
-    if (!isWalkingPoint) {
-      reasons.push(
-        'Pedestrian access is unverified. Close this window and select a circular Sunny Path marker.'
-      );
-    }
-
-    if (!hasFix) {
-      reasons.push(
-        'Waiting for your GPS location. Please allow precise location access.'
-      );
-    } else if (gpsAccuracy > 25) {
-      reasons.push(
-        `Your GPS accuracy is ±${Math.ceil(
-          gpsAccuracy
-        )} m. Live navigation requires 25 m or better. Try using your phone outdoors.`
-      );
-    }
-  }
-
-  const canNavigate = reasons.length === 0;
-
-  // Check saved locations
-
-  useEffect(() => {
-    try {
-      const favorites = JSON.parse(
-        localStorage.getItem('sunspot-favorites') ||
-          '[]'
-      );
-
-      setSaved(
-        Array.isArray(favorites) &&
-          favorites.some(
-            (item: { key: string }) =>
-              item.key === favoriteKey
-          )
-      );
-    } catch {
-      setSaved(false);
-    }
-
-    setMessage('');
-  }, [favoriteKey]);
-
-  useEffect(() => {
-    setMessage('');
-  }, [mode]);
-
-  // Sunlight classification
-
-  function getCondition() {
-    if (spot.percentage === null) {
-      return 'Insufficient Data';
-    }
-
-    if (percentage >= 80) {
-      return 'Excellent Sunlight';
-    }
-
-    if (percentage >= 60)
-
-Kishore, I have checked all three files.
-
-- `SunMap.tsx` — Navigation and route calculation.
-- `SpotDetails.tsx` — Navigation buttons and location details. :codex-annotation{index="1" id="a7b0cfd9-6dd0-4e7b-8350-9d3a2d57905c"}
-- `cedarPolicy.ts` — AWS Cedar authorization. :codex-annotation{index="1" id="ab8a4af9-fbca-484c-bfc1-3f1fa1e24a2a"}
-
-## I found the problem
-
-Your current application displays both navigation buttons even when Live GPS is active. Clicking **Simulate Journey** produces the message asking you to switch to demo mode.
-
-Your selected location also has unverified pedestrian access.
-
-### What I am changing
-
-| Feature | Updated behaviour |
-|---|---|
-| Live GPS mode | Shows Start Live Navigation |
-| Demo mode | Shows Simulate Journey |
-| Poor GPS accuracy | Displays actual accuracy and guidance |
-| Unverified pedestrian access | Explains why navigation is unavailable |
-| GPS signal improves | Automatically updates the button |
-| Save and Share | Preserved |
-| AWS Cedar | Preserved |
-| Existing design | Preserved |
-
-I tested the button eligibility logic with 56 combinations of GPS accuracy, position, mode and destination type. All passed. The complete application still needs testing on your phone.
-
-## Step 1 — Replace `SpotDetails.tsx`
-
-Open **GitHub → SunSpot → src → SpotDetails.tsx → ✏️ Edit**.
-
-Delete the entire existing code and paste this complete replacement.
-
-```tsx
-import { useEffect, useState } from 'react';
-
-import {
-  Sun,
-  CloudSun,
-  Moon,
-  MapPin,
-  Clock,
-  Navigation,
-  Heart,
-  Share2,
-  X,
-  Footprints,
-  Timer,
-  Play,
-  AlertTriangle,
-  LocateFixed,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -350,6 +142,8 @@ export default function SpotDetails({
     return 'Low Sunlight';
   }
 
+  // Sunlight icon
+
   function getIcon() {
     if (spot.percentage === null) {
       return <CloudSun size={32} />;
@@ -366,7 +160,7 @@ export default function SpotDetails({
     return <Moon size={32} />;
   }
 
-  // Save location
+  // Save favorite location
 
   function toggleFavorite() {
     try {
@@ -437,7 +231,7 @@ export default function SpotDetails({
     }
   }
 
-  // Live GPS eligibility
+  // Navigation eligibility
 
   const navigationWarnings: string[] = [];
 
@@ -450,13 +244,13 @@ export default function SpotDetails({
 
     if (!hasGPS) {
       navigationWarnings.push(
-        'Waiting for your live GPS location. Check location permissions.'
+        'Waiting for your GPS location. Please enable precise location access.'
       );
     } else if (gpsAccuracy > 25) {
       navigationWarnings.push(
-        `GPS accuracy is ±${Math.ceil(
+        `Your GPS accuracy is ±${Math.ceil(
           gpsAccuracy
-        )} m. Navigation requires 25 m or better. Try using your phone outdoors with precise location enabled.`
+        )} m. Live navigation requires 25 m or better. Try using your phone outdoors.`
       );
     }
   }
@@ -470,7 +264,7 @@ export default function SpotDetails({
   const canNavigate =
     navigationWarnings.length === 0;
 
-  // Start navigation using the active mode
+  // Start navigation using current mode
 
   function startNavigation() {
     if (!onStartNavigation || !canNavigate) {
@@ -485,6 +279,8 @@ export default function SpotDetails({
       onStartNavigation(spot, 'demo');
     }
   }
+
+  // Navigation button text
 
   function getNavigationLabel() {
     if (!onStartNavigation) {
@@ -656,7 +452,7 @@ export default function SpotDetails({
           </button>
         </div>
 
-        {/* Sunlight information */}
+        {/* Sunlight percentage */}
 
         <div
           style={{
@@ -859,7 +655,7 @@ export default function SpotDetails({
             </div>
           )}
 
-        {/* GPS and destination information */}
+        {/* Destination and GPS information */}
 
         <div
           style={{
@@ -934,7 +730,7 @@ export default function SpotDetails({
           )}
         </div>
 
-        {/* GPS status and warnings */}
+        {/* Navigation warnings */}
 
         {navigationWarnings.length > 0 && (
           <div
@@ -1008,7 +804,7 @@ export default function SpotDetails({
           </div>
         )}
 
-        {/* Single mode-specific navigation button */}
+        {/* Navigation button */}
 
         <button
           onClick={startNavigation}
