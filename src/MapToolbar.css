@@ -1,0 +1,287 @@
+.ss-toolbar {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.ss-toolbar * {
+  box-sizing: border-box;
+}
+
+.ss-top-section {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 285px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+  text-align: left;
+}
+
+.ss-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.96);
+  padding: 14px 18px;
+  border-radius: 20px;
+  border: 1px solid #ffffff15;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 30px #0002;
+}
+
+.ss-logo {
+  width: 44px;
+  height: 44px;
+  background: #fbbf24;
+  color: #0f172a;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+
+.ss-title {
+  color: #fbbf24;
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+
+.ss-subtitle {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.ss-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 1px solid #ffffff15;
+  border-radius: 16px;
+  background: #0f172af5;
+  color: white;
+  cursor: pointer;
+  padding: 15px 18px;
+  font-size: 14px;
+  box-shadow: 0 8px 25px #0002;
+  transition: 0.2s;
+}
+
+.ss-search:hover {
+  background: #1e293b;
+  border-color: #fbbf24;
+}
+
+.ss-search span {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ss-search svg {
+  flex-shrink: 0;
+  color: #fbbf24;
+}
+
+.ss-weather {
+  background: #0f172af5;
+  border-radius: 18px;
+  color: white;
+  padding: 16px 18px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 25px #0002;
+  border: 1px solid #ffffff12;
+}
+
+.ss-weather-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.ss-time {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.ss-sun-data {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ss-sun-data span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ss-status {
+  font-size: 11px;
+  margin-top: 12px;
+  color: #94a3b8;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff15;
+}
+
+.ss-dock {
+  position: absolute;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.97);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid #ffffff18;
+  box-shadow: 0 15px 45px #0004;
+  padding: 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+  max-width: calc(100vw - 20px);
+}
+
+.ss-tool {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  width: 88px;
+  min-width: 0;
+  height: 65px;
+  border-radius: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+  padding: 5px;
+}
+
+.ss-tool span {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ss-tool:hover {
+  background: #334155;
+  color: white;
+}
+
+.ss-tool.ss-active {
+  background: #fbbf24;
+  color: #0f172a;
+}
+
+.ss-close-tool {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  background: #334155;
+  color: white;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.ss-close-tool:hover {
+  background: #dc2626;
+}
+
+/* Mobile layout */
+
+@media (max-width: 650px) {
+  .ss-top-section {
+    top: 12px;
+    left: 12px;
+    width: min(240px, calc(100vw - 75px));
+    gap: 8px;
+  }
+
+  .ss-brand {
+    padding: 10px 13px;
+    border-radius: 15px;
+  }
+
+  .ss-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ss-title {
+    font-size: 19px;
+  }
+
+  .ss-subtitle {
+    font-size: 10px;
+  }
+
+  .ss-search {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .ss-weather {
+    padding: 12px;
+  }
+
+  .ss-weather-row {
+    font-size: 12px;
+  }
+
+  .ss-time {
+    font-size: 12px;
+  }
+
+  .ss-sun-data {
+    font-size: 11px;
+    margin-top: 8px;
+  }
+
+  .ss-status {
+    display: none;
+  }
+
+  .ss-dock {
+    width: calc(100vw - 24px);
+    justify-content: space-around;
+    padding: 7px;
+    gap: 3px;
+    border-radius: 20px;
+  }
+
+  .ss-tool {
+    flex: 1;
+    height: 56px;
+    border-radius: 13px;
+  }
+
+  .ss-tool span {
+    font-size: 10px;
+  }
+
+  .ss-close-tool {
+    width: 32px;
+    height: 36px;
+  }
+}
